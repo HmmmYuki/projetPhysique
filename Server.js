@@ -1,19 +1,20 @@
-const express = require('express');
-const app = express();
+const { serialport, ReadlineParser } = require('serialport');
 
-app.use(express.json());
 
-app.get('/', (req, res) => {
-  res.send('Hello!');
-});
+const port = new SerialPort ({ path : 'COM3', baudRate : 9600});
+const parser = port.pipe(new ReadlineParser({ delimiter: ‘\r\n’ }));
+port.on('error', err => console.log(err.message));
 
-app.post('/register', (req, res) => {
 
-  let Donnees = req.body;
-  console.log(Donnees);
-  
-});
-
-app.listen(2000, () => {
-  console.log('Server is running on port 2000');
+parser.on(‘data’, async ligne => {
+	console.log(‘Arduino:’, ligne);
+	try {
+await fetch('http://localhost:3000/register', {
+      		method: 'POST',
+     		 headers: { 'Content-Type': 'application/json' },
+      		body: JSON.stringify({ mesure: ligne })
+    });
+  } catch (e) {
+    console.log('Serveur injoignable');
+  }
 });
