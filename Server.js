@@ -2,12 +2,12 @@ const { serialport, ReadlineParser } = require('serialport');
 
 
 const port = new SerialPort ({ path : 'COM3', baudRate : 9600});
-const parser = port.pipe(new ReadlineParser({ delimiter: ‘\r\n’ }));
-port.on('error', err => console.log(err.message));
+const parser = port.pipe(new ReadlineParser({ delimiter: '\r\n' }));
+port.on('erreur', err => console.log(err.message));
 
 
-parser.on(‘data’, async ligne => {
-	console.log(‘Arduino:’, ligne);
+parser.on('data', async ligne => {
+	console.log('Arduino:', ligne);
 	try {
 await fetch('http://localhost:3000/register', {
       		method: 'POST',
